@@ -1,14 +1,9 @@
 <?php
-namespace App\Http\Controllers;
-use Illuminate\Support\Facades\{DB,Gate,Auth,Cache,Mail,RateLimiter,Hash,Storage};
-use App\Models\User;
-use App\Services\{Membership,Booking,Lifecycle,Outbox,Stats};
-use App\Enums\{Phase,Entry,Decision};
-<?php
 
 namespace App\Http\Controllers;
 
 use App\Http\Requests\EventInput;
+use App\Http\Requests\StatusInput;
 use App\Services\Lifecycle;
 use Illuminate\Support\Facades\Gate;
 
@@ -32,10 +27,14 @@ class EventController
         Gate::authorize('admin');
         $service->delete($id);
 
-        return redirect('/events')->with('ok','Черновик удалён');
+        return redirect('/events')->with('ok', 'Черновик удалён');
     }
 
-public function status(\App\Http\Requests\StatusInput $r,Lifecycle $service,$id){
-Gate::authorize('admin');$service->transition($id,$r->status,$r->status==='cancelled'?$r->reason:$r->comment);
-return back()->with('ok','Статус изменён');}
+    public function status(StatusInput $r, Lifecycle $service, $id)
+    {
+        Gate::authorize('admin');
+        $service->transition($id, $r->status, $r->status === 'cancelled' ? $r->reason : $r->comment);
+
+        return back()->with('ok', 'Статус изменён');
+    }
 }
