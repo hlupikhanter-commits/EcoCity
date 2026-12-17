@@ -1,0 +1,6 @@
+<x-layout title="Пользователи"><div class="between"><h1>Пользователи</h1><a href="/users/export.csv?{{ http_build_query(request()->except('page')) }}">Скачать CSV ↓</a></div>
+<form class="filters"><x-f n="q" l="Имя, телефон или почта"/><x-f n="team_filter" l="Участие" :options="['with'=>'В команде','without'=>'Без команды']"/><x-f n="blocked" l="Статус" :options="['Активен','Заблокирован']"/><x-f n="sort" l="Порядок" :options="['name'=>'А → Я','name_desc'=>'Я → А','date'=>'Сначала старые','date_desc'=>'Сначала новые']"/><button>Применить</button></form>
+<div class="scroll"><table><thead><tr>@foreach($headers as $h)<th>{{ $h }}</th>@endforeach<th>Действия</th></tr></thead>
+<tbody>@foreach($items as $u)<tr>@foreach($row($u) as $cell)<td>{{ $cell }}</td>@endforeach<td>
+@if($u->role==='admin')Администратор
+@else{{ $u->reason }}<details><summary>Изменить статус</summary><x-post url="/users/{{ $u->id }}/block" :label="$u->is_blocked?'Разблокировать':'Заблокировать'" soft><input type="hidden" name="block" value="{{ (int)!$u->is_blocked }}">@unless($u->is_blocked)<x-f n="reason" l="Причина" required/>@endunless</x-post></details>@endif</td></tr>@endforeach</tbody></table></div>{{ $items->links() }}</x-layout>
