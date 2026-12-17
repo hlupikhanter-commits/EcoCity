@@ -27,7 +27,7 @@ class DatabaseSeeder extends Seeder
         }
         foreach (['Зелёный патруль' => [1, 5], 'Чистый берег' => [6, 12], 'Эко-десант' => [13, 20], 'Листопад' => [21, 23], 'Городские садовники' => [24, 25], 'Одиночка' => [26, 26], 'Старая гвардия' => [27, 27]] as $name => [$a,$b]) {
             $ended = $a === 27 ? $at(-30) : null;
-            $t = $add('teams', ['name' => $name, 'captain_id' => $a, 'description' => "Команда «$name» объединяет соседей и друзей для заботы о зелёных уголках Астаны.", 'ended' => $ended, 'created_at' => $at(-40)]);
+            $t = $add('teams', ['name' => $name, 'captain_id' => $a, 'description' => "Команда «{$name}» объединяет соседей и друзей для заботы о зелёных уголках Астаны.", 'ended' => $ended, 'created_at' => $at(-40)]);
             foreach (range($a, $b) as $u) {
                 $add('memberships', ['team_id' => $t, 'user_id' => $u, 'joined' => $at($u === 5 ? -10 : -40), 'ended' => $ended, 'reason' => $ended ? 'Команда расформирована' : null]);
             }
