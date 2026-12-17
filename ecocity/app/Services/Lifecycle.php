@@ -1,16 +1,15 @@
 <?php
-namespace App\Services;
-use Illuminate\Support\Facades\{DB,Gate,Auth,Cache,Mail,RateLimiter,Hash,Storage};
-use App\Models\User;
-use App\Services\{Membership,Booking,Lifecycle,Outbox,Stats};
-use App\Enums\{Phase,Entry,Decision};
-<?php
 
 namespace App\Services;
 
+use App\Enums\Phase;
+use App\Mail\Cancellation;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Mail;
 
-class Lifecycle
+ class Lifecycle
 {
     public function save($id, $data, $version, $file, $remove)
     {
@@ -61,34 +60,55 @@ class Lifecycle
         });
     }
 
-public static function options($e){
-$next=Phase::from($e->status)->next();
-return array_values(array_filter($next,fn($s)=>match($s){
-'draft'=>!dbt('registrations')->where('event_id',$e->id)->exists(),
-'open'=>now()->lt($e->closes)&&now()->lt($e->starts)&&(!$e->closed_deadline||$e->closes>$e->closed_deadline),
-'done'=>now()->gte($e->ends),
-default=>true}));}
-public function transition($id,$to,$comment=null,$auto=false){
-return DB::transaction(function()use($id,$to,$comment,$auto){
-$e=rowBy('events',$id,true);
-if($auto&&($e->status!=='open'||now()->lt($e->closes)))return 0;
-ensureEco(in_array($to,self::options($e)),__('eco.transition',['from'=>Phase::from($e->status)->label(),'to'=>Phase::from($to)->label()]));
-$values=['version'=>$e->version+1,'status'=>$to];
-if($to==='closed')$values['closed_deadline']=$e->closes;
-if($to==='cancelled'){$values['reason']=$comment;ensureEco(mb_strlen($comment??'')>=10,'Укажите причину отмены.');}
-changeEco('events',$id,$values,'status');
-dbt('transitions')->insert(['event_id'=>$id,'previous'=>$e->status,'current_status'=>$to,'actor_id'=>$auto?null:Auth::id(),'comment'=>$comment]);
-foreach(dbt('registrations')->where('event_id',$id)->whereNotNull('active_team')->lockForUpdate()->get() as $r){
-$people=Booking::roster($r->id);
-if($to==='closed'&&$r->status==='waiting'){
-changeEco('registrations',$r->id,['status'=>'expired']);
-tell([rowBy('teams',$r->team_id)->captain_id],'Лист ожидания истёк · '.$e->name);
-}elseif($to==='cancelled'){
-changeEco('registrations',$r->id,['status'=>'cancelled']);
-$text='Мероприятие «'.$e->name.'» отменено. '.$comment;
-tell($people,$text);
-foreach(dbt('users')->whereIn('id',$people)->pluck('email') as $email)Mail::to($email)->queue((new \App\Mail\Cancellation('Отмена мероприятия',$text))->afterCommit());
-}else tell($people,$e->name.' · '.Phase::from($to)->label());}
-Cache::forget('stats');return 1;},4);}
+    public static function options($e)
+    {
+        $next = Phase::from($e->status)->next();
 
+        return array_values(array_filter($next, fn ($s) => match ($s) {
+            'draft' => ! dbt('registrations')->where('event_id', $e->id)->exists(),
+            'open' => now()->lt($e->closes) && now()->lt($e->starts) && (! $e->closed_deadline || $e->closes > $e->closed_deadline),
+            'done' => now()->gte($e->ends),
+            default => true
+        }));
+    }
+
+    public function transition($id, $to, $comment = null, $auto = false)
+    {
+        return DB::transaction(function () use ($id, $to, $comment, $auto) {
+            $e = rowBy('events', $id, true);
+            if ($auto && ($e->status !== 'open' || now()->lt($e->closes))) {
+                return 0;
+            }
+            ensureEco(in_array($to, self::options($e)), __('eco.transition', ['from' => Phase::from($e->status)->label(), 'to' => Phase::from($to)->label()]));
+            $values = ['version' => $e->version + 1, 'status' => $to];
+            if ($to === 'closed') {
+                $values['closed_deadline'] = $e->closes;
+            }
+            if ($to === 'cancelled') {
+                $values['reason'] = $comment;
+                ensureEco(mb_strlen($comment ?? '') >= 10, 'Укажите причину отмены.');
+            }
+            changeEco('events', $id, $values, 'status');
+            dbt('transitions')->insert(['event_id' => $id, 'previous' => $e->status, 'current_status' => $to, 'actor_id' => $auto ? null : Auth::id(), 'comment' => $comment]);
+            foreach (dbt('registrations')->where('event_id', $id)->whereNotNull('active_team')->lockForUpdate()->get() as $r) {
+                $people = Booking::roster($r->id);
+                if ($to === 'closed' && $r->status === 'waiting') {
+                    changeEco('registrations', $r->id, ['status' => 'expired']);
+                    tell([rowBy('teams', $r->team_id)->captain_id], 'Лист ожидания истёк · '.$e->name);
+                } elseif ($to === 'cancelled') {
+                    changeEco('registrations', $r->id, ['status' => 'cancelled']);
+                    $text = 'Мероприятие «'.$e->name.'» отменено. '.$comment;
+                    tell($people, $text);
+                    foreach (dbt('users')->whereIn('id', $people)->pluck('email') as $email) {
+                        Mail::to($email)->queue((new Cancellation('Отмена мероприятия', $text))->afterCommit());
+                    }
+                } else {
+                    tell($people, $e->name.' · '.Phase::from($to)->label());
+                }
+            }
+            Cache::forget('stats');
+
+            return 1;
+        }, 4);
+    }
 }

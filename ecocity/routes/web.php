@@ -69,5 +69,6 @@ Route::post('/events/{id}/status', [EventController::class, 'status'])->middlewa
 Route::middleware('auth')->controller(BookingController::class)->group(function () {
     Route::post('/events/{id}/{op}', 'captain')->whereIn('op', ['register', 'wait', 'withdraw'])->middleware('can:member');
     Route::post('/events/{id}/exclude/{target}', 'exclude')->middleware('can:admin')->whereNumber('target');
-    Route::post('/events/{id}/attendance','attendance')->middleware('can:admin');
+    Route::post('/events/{id}/attendance', 'attendance')->middleware('can:admin');
 });
+Route::get('/audit', fn () => redirect('/profile'))->middleware(['auth', 'can:admin']);
