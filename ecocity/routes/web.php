@@ -61,6 +61,7 @@ Route::middleware(['auth', 'can:admin'])->controller(EventController::class)->gr
     Route::get('/events/new', 'form');
     Route::get('/events/{id}/edit', 'form');
     Route::post('/events', 'save');
-    Route::put('/events/{id}','save');
-    Route::delete('/events/{id}','remove');
+    Route::put('/events/{id}', 'save');
+    Route::delete('/events/{id}', 'remove');
 });
+Route::post('/events/{id}/status',[EventController::class, 'status'])->middleware(['auth', 'can:admin']);

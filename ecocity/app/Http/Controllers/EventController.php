@@ -1,4 +1,10 @@
 <?php
+namespace App\Http\Controllers;
+use Illuminate\Support\Facades\{DB,Gate,Auth,Cache,Mail,RateLimiter,Hash,Storage};
+use App\Models\User;
+use App\Services\{Membership,Booking,Lifecycle,Outbox,Stats};
+use App\Enums\{Phase,Entry,Decision};
+<?php
 
 namespace App\Http\Controllers;
 
@@ -28,4 +34,8 @@ class EventController
 
         return redirect('/events')->with('ok','Черновик удалён');
     }
+
+public function status(\App\Http\Requests\StatusInput $r,Lifecycle $service,$id){
+Gate::authorize('admin');$service->transition($id,$r->status,$r->status==='cancelled'?$r->reason:$r->comment);
+return back()->with('ok','Статус изменён');}
 }
