@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AccountController;
+use App\Http\Controllers\BookingController;
 use App\Http\Controllers\EventController;
 use App\Http\Controllers\InviteController;
 use App\Http\Controllers\SiteController;
@@ -64,4 +65,9 @@ Route::middleware(['auth', 'can:admin'])->controller(EventController::class)->gr
     Route::put('/events/{id}', 'save');
     Route::delete('/events/{id}', 'remove');
 });
-Route::post('/events/{id}/status',[EventController::class, 'status'])->middleware(['auth', 'can:admin']);
+Route::post('/events/{id}/status', [EventController::class, 'status'])->middleware(['auth', 'can:admin']);
+Route::middleware('auth')->controller(BookingController::class)->group(function () {
+    Route::post('/events/{id}/{op}', 'captain')->whereIn('op', ['register', 'wait', 'withdraw'])->middleware('can:member');
+    Route::post('/events/{id}/exclude/{target}', 'exclude')->middleware('can:admin')->whereNumber('target');
+    Route::post('/events/{id}/attendance','attendance')->middleware('can:admin');
+});
