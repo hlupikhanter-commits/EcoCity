@@ -1,7 +1,10 @@
 <?php
 
 use App\Http\Controllers\AccountController;
+use App\Http\Controllers\InviteController;
 use App\Http\Controllers\SiteController;
+use App\Http\Controllers\TeamController;
+use App\Http\Controllers\UserController;
 use App\Http\Controllers\VolunteerController;
 use Illuminate\Support\Facades\Route;
 
@@ -16,7 +19,6 @@ Route::middleware('auth')->controller(AccountController::class)->group(function 
     Route::post('/profile', 'submit');
     Route::post('/profile/password', 'submit');
 });
-Route::get('/teams', fn () => redirect('/profile'))->middleware('auth');
 
 Route::controller(SiteController::class)->group(function () {
     Route::get('/', 'home');
@@ -34,4 +36,23 @@ Route::controller(VolunteerController::class)->group(function () {
         Route::get('/applications', 'index');
         Route::post('/applications/{id}', 'review');
     });
+});
+Route::middleware('auth')->controller(TeamController::class)->group(function () {
+    Route::get('/teams', 'index');
+    Route::get('/teams/new', 'form')->middleware('can:member');
+    Route::get('/teams/{id}/edit', 'form')->middleware('can:captain,id');
+    Route::post('/teams', 'save')->middleware('can:member');
+    Route::put('/teams/{id}', 'save')->middleware('can:captain,id');
+    Route::get('/teams/{id}', 'show');
+    Route::post('/teams/{id}/{op}/{target?}', 'act')->whereIn('op', ['apply', 'withdrawn', 'approved', 'rejected', 'leave', 'exclude', 'transfer'])->whereNumber('target');
+});
+Route::controller(InviteController::class)->group(function () {
+    Route::get('/invite/{token}', 'show');
+    Route::post('/invite/{token}', 'accept')->middleware(['auth', 'can:member']);
+    Route::post('/teams/{id}/invitations/{target?}', 'manage')->middleware(['auth', 'can:captain,id'])->whereNumber('target');
+});
+Route::middleware(['auth', 'can:admin'])->controller(UserController::class)->group(function () {
+    Route::get('/users', 'index');
+    Route::get('/users/export.csv','index');
+    Route::post('/users/{id}/block','block');
 });

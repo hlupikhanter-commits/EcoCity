@@ -1,0 +1,2 @@
+<x-layout :title="'Приглашение · '.$t->name"><article><h1>{{ $t->name }}</h1><p class="pre">{{ $t->description }}</p>Капитан · {{ rowBy('users',$t->captain_id)->name }}<p>Участников · {{ App\Services\Booking::people($t->id)->count() }}</p>
+@guest<div class="row"><a class="btn" href="/login">Войти</a><a href="/register">Зарегистрироваться</a></div>@else @can('member')<x-post :url="request()->url()" label="Подтвердить вступление"/>@endcan @endguest</article></x-layout>
