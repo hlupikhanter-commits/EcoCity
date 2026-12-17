@@ -1,4 +1,10 @@
 <?php
+namespace App\Services;
+use Illuminate\Support\Facades\{DB,Gate,Auth,Cache,Mail,RateLimiter,Hash,Storage};
+use App\Models\User;
+use App\Services\{Membership,Booking,Lifecycle,Outbox,Stats};
+use App\Enums\{Phase,Entry,Decision};
+<?php
 
 namespace App\Services;
 
@@ -82,4 +88,50 @@ class Booking
             }
         }
     }
+
+public function captain($id,$team,$op){
+DB::transaction(function()use($id,$team,$op){
+$t=rowBy('teams',$team,true);
+abort_unless(!$t->ended&&$t->captain_id===Auth::id(),403);
+$e=rowBy('events',$id,true);
+abort_if($e->status==='draft',404);
+ensureEco($e->status==='open'&&now()->lt($e->closes),__('eco.closed',['event'=>$e->name]));
+ensureEco(now()->gte($e->opens),__('eco.early',['event'=>$e->name,'datetime'=>localdate($e->opens)]));
+$current=dbt('registrations')->where('event_id',$id)->where('active_team',$team)->lockForUpdate()->first();
+if($op==='withdraw'){
+ensureEco($current,'Нет действующей регистрации.');
+changeEco('registrations',$current->id,['status'=>'withdrawn'],'withdraw');
+self::promote($e);return;}
+ensureEco(!$current,__('eco.duplicate',['team'=>$t->name]));
+$ids=self::people($team);
+$size=$ids->count();
+ensureEco($size>=cfg('min_team_size'),__('eco.min',['min'=>cfg('min_team_size')]));
+if($conflict=self::conflict($team,$e))ensureEco(false,__('eco.overlap',['team'=>$t->name,'event'=>$conflict]));
+$free=max(0,$e->capacity-self::used($id));
+ensureEco($free>=$size||$op==='wait',__('eco.space',['required'=>$size,'available'=>$free]));
+$state=$free>=$size?'confirmed':'waiting';
+$rid=addEco('registrations',['team_id'=>$team,'event_id'=>$id,'status'=>$state]);
+dbt('participants')->insert($ids->map(fn($uid)=>['registration_id'=>$rid,'user_id'=>$uid])->all());
+if($state==='confirmed')tell($ids,'Регистрация подтверждена · '.$e->name);
+},5);}
+public function exclude($id,$rid,$reason){
+DB::transaction(function()use($id,$rid,$reason){
+$e=rowBy('events',$id,true);$r=rowBy('registrations',$rid,true);
+abort_if($r->event_id!==$e->id,404);
+ensureEco(in_array($e->status,['open','closed'])&&$r->active_team,'Эта регистрация недоступна для изменения.');
+changeEco('registrations',$rid,['status'=>'excluded','reason'=>$reason],'exclude');
+tell(self::roster($rid),'Команда исключена из мероприятия «'.$e->name.'». '.$reason);
+self::promote($e);},4);}
+public function attendance($id,$present){
+DB::transaction(function()use($id,$present){
+$e=rowBy('events',$id,true);
+ensureEco($e->status==='done'&&now()->lte(\Illuminate\Support\Carbon::parse($e->ends)->addDays(7)),'Срок редактирования отметок истёк.');
+$ids=dbt('participants as p')->join('registrations as r','r.id','=','registration_id')->where('r.event_id',$id)->where('r.status','confirmed')->pluck('p.id');
+abort_if(array_diff($present,$ids->all()),403);
+$q=dbt('participants')->whereIn('id',$ids);
+$old=(clone $q)->where('present',true)->pluck('id')->all();
+$q->update(['present'=>false]);
+dbt('participants')->whereIn('id',$present)->update(['present'=>true]);
+auditEco('attendance','events',$id,$old,$present);Cache::forget('stats');});}
+
 }

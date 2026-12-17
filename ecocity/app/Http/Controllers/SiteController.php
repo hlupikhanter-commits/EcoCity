@@ -57,7 +57,11 @@ class SiteController
         $e = Stats::events()->where('e.id', $id)->first() ?? abort(404);
         abort_if($e->status === 'draft' && ! Auth::user()?->admin(), 404);
 
-        return view('detail', compact('e'));
+        $regs = dbt('registrations as r')->join('teams as t', 't.id', '=', 'r.team_id')->where('event_id', $id)->orderBy('r.created_at')->orderBy('r.id')->get(['r.*', 't.name']);
+        $people = dbt('participants as p')->join('users as u', 'p.user_id', '=', 'u.id')->whereIn('registration_id', $regs->pluck('id'))->get(['p.*', 'u.name'])->groupBy('registration_id');
+        $history = dbt('transitions as h')->leftJoin('users as u', 'actor_id', '=', 'u.id')->where('event_id', $id)->orderByDesc('h.id')->get(['h.*', 'u.name']);
+
+        return view('detail', compact('e', 'regs', 'people', 'history'));
     }
 
     public function sitemap()
