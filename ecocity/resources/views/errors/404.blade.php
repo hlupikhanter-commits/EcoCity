@@ -1,0 +1,1 @@
+<x-layout title="Ошибка 404"><section class="panel"><h1>404</h1><p>{{ request()->is('invite/*')?__('eco.invite'):'Страница не найдена' }}</p><a class="btn" href="/">На главную</a></section></x-layout>
