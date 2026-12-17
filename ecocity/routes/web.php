@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AccountController;
 use App\Http\Controllers\SiteController;
+use App\Http\Controllers\VolunteerController;
 use Illuminate\Support\Facades\Route;
 
 foreach (['login', 'register'] as $page) {
@@ -24,4 +25,13 @@ Route::controller(SiteController::class)->group(function () {
     Route::get('/events/{id}', 'detail');
     Route::get('/sitemap.xml', 'sitemap');
     Route::get('/robots.txt', 'robots');
+});
+Route::controller(VolunteerController::class)->group(function () {
+    Route::view('/volunteer', 'volunteer');
+    Route::post('/volunteer', 'send')->middleware('guest');
+    Route::view('/volunteer/thanks', 'thanks');
+    Route::middleware(['auth', 'can:admin'])->group(function () {
+        Route::get('/applications', 'index');
+        Route::post('/applications/{id}', 'review');
+    });
 });
