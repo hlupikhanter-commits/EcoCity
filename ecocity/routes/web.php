@@ -4,6 +4,7 @@ use App\Http\Controllers\AccountController;
 use App\Http\Controllers\InviteController;
 use App\Http\Controllers\SiteController;
 use App\Http\Controllers\TeamController;
+use App\Http\Controllers\UserController;
 use App\Http\Controllers\VolunteerController;
 use Illuminate\Support\Facades\Route;
 
@@ -49,4 +50,9 @@ Route::controller(InviteController::class)->group(function () {
     Route::get('/invite/{token}', 'show');
     Route::post('/invite/{token}', 'accept')->middleware(['auth', 'can:member']);
     Route::post('/teams/{id}/invitations/{target?}', 'manage')->middleware(['auth', 'can:captain,id'])->whereNumber('target');
+});
+Route::middleware(['auth', 'can:admin'])->controller(UserController::class)->group(function () {
+    Route::get('/users', 'index');
+    Route::get('/users/export.csv','index');
+    Route::post('/users/{id}/block','block');
 });
