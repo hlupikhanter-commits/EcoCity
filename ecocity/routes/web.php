@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AccountController;
+use App\Http\Controllers\EventController;
 use App\Http\Controllers\InviteController;
 use App\Http\Controllers\SiteController;
 use App\Http\Controllers\TeamController;
@@ -53,6 +54,13 @@ Route::controller(InviteController::class)->group(function () {
 });
 Route::middleware(['auth', 'can:admin'])->controller(UserController::class)->group(function () {
     Route::get('/users', 'index');
-    Route::get('/users/export.csv','index');
-    Route::post('/users/{id}/block','block');
+    Route::get('/users/export.csv', 'index');
+    Route::post('/users/{id}/block', 'block');
+});
+Route::middleware(['auth', 'can:admin'])->controller(EventController::class)->group(function () {
+    Route::get('/events/new', 'form');
+    Route::get('/events/{id}/edit', 'form');
+    Route::post('/events', 'save');
+    Route::put('/events/{id}','save');
+    Route::delete('/events/{id}','remove');
 });
