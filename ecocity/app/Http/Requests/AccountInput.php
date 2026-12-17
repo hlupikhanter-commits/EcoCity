@@ -12,7 +12,7 @@ class AccountInput extends Input
             'login' => ['email' => 'required|email|max:255', 'password' => 'required|string', 'remember' => 'sometimes|boolean'],
             'register' => $this->identity() + $p,
             'profile' => $this->identity(auth()->id()),
-            'profile/password' => $p + ['current_password' => 'required|string|current_password', 'password' => [...$p['password'], 'different:current_password']],
+            'profile/password' => ['current_password' => 'required|string|current_password', 'password' => [...$p['password'], 'different:current_password']],
         };
     }
 }
