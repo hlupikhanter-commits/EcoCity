@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AccountController;
+use App\Http\Controllers\InviteController;
 use App\Http\Controllers\SiteController;
 use App\Http\Controllers\TeamController;
 use App\Http\Controllers\VolunteerController;
@@ -43,4 +44,9 @@ Route::middleware('auth')->controller(TeamController::class)->group(function () 
     Route::put('/teams/{id}', 'save')->middleware('can:captain,id');
     Route::get('/teams/{id}', 'show');
     Route::post('/teams/{id}/{op}/{target?}', 'act')->whereIn('op', ['apply', 'withdrawn', 'approved', 'rejected', 'leave', 'exclude', 'transfer'])->whereNumber('target');
+});
+Route::controller(InviteController::class)->group(function () {
+    Route::get('/invite/{token}', 'show');
+    Route::post('/invite/{token}', 'accept')->middleware(['auth', 'can:member']);
+    Route::post('/teams/{id}/invitations/{target?}', 'manage')->middleware(['auth', 'can:captain,id'])->whereNumber('target');
 });
