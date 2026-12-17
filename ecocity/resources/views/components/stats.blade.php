@@ -1,0 +1,1 @@
+<section class="numbers"><h2>EcoCity в цифрах</h2><div class="stats">@foreach(App\Services\Stats::numbers() as $name=>$number)<div><strong>{{ $number }}</strong>{{ $name }}</div>@endforeach</div></section>
