@@ -9,7 +9,7 @@ use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
 
- class Lifecycle
+class Lifecycle
 {
     public function save($id, $data, $version, $file, $remove)
     {

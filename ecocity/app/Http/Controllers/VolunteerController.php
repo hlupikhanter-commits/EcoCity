@@ -50,6 +50,6 @@ class VolunteerController
     {
         Gate::authorize('admin');
 
-        return back()->with('ok',$review->process($id,$r->validated()));
+        return back()->with('ok', $review->process($id, $r->validated()));
     }
 }

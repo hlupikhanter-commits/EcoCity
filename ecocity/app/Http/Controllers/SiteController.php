@@ -76,6 +76,6 @@ class SiteController
 
     public function robots()
     {
-        return response("User-agent: *\n".collect(['teams', 'notifications', 'users', 'audit', 'reports', 'profile', 'applications', 'invite', 'events/new'])->map(fn ($s) => "Disallow: /$s")->implode("\n")."\nSitemap: ".url('/sitemap.xml'))->header('Content-Type','text/plain');
+        return response("User-agent: *\n".collect(['teams', 'notifications', 'users', 'audit', 'reports', 'profile', 'applications', 'invite', 'events/new'])->map(fn ($s) => "Disallow: /$s")->implode("\n")."\nSitemap: ".url('/sitemap.xml'))->header('Content-Type', 'text/plain');
     }
 }

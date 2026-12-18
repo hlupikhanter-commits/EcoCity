@@ -49,6 +49,6 @@ class InboxController
         }
         $items = periodEco($q, 'a.created_at')->orderByDesc('a.id')->paginate(25)->withQueryString();
 
-        return view('audit',compact('items'));
+        return view('audit', compact('items'));
     }
 }

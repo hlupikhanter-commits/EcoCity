@@ -79,6 +79,6 @@ Route::middleware('auth')->controller(InboxController::class)->group(function ()
     Route::get('/audit', 'audit')->middleware('can:admin');
 });
 Route::middleware(['auth', 'can:admin'])->controller(ReportController::class)->group(function () {
-    Route::get('/reports','index');
-    Route::get('/reports/events/{id}.csv','export');
+    Route::get('/reports', 'index');
+    Route::get('/reports/events/{id}.csv', 'export');
 });
