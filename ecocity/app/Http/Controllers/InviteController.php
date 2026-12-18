@@ -58,6 +58,6 @@ class InviteController
             return $t;
         }, 4);
 
-        return redirect('/teams/'.$t->id)->with('ok','Вы вступили в команду');
+        return redirect('/teams/'.$t->id)->with('ok', 'Вы вступили в команду');
     }
 }

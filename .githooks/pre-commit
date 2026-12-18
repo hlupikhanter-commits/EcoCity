@@ -1,0 +1,4 @@
+#!/bin/sh
+set -eu
+. .githooks/runtime
+php .githooks/staged.php

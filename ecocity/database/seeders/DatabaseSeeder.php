@@ -33,7 +33,7 @@ class DatabaseSeeder extends Seeder
             }
         }
         foreach ([[27, 4], [28, 1], [28, 3], [29, 2]] as [$u,$t]) {
-            $add('requests', ['user_id' => $u, 'team_id' => $t, 'status' => $u === 29 ? 'rejected' : 'pending', 'updated_at' => $at(-2)]);
+            $add('requests', ['user_id' => $u, 'team_id' => $t, 'status' => $u === 29 ? 'rejected' : 'pending', 'created_at' => now()->subHours(3), 'updated_at' => $u === 29 ? now()->subHours(2) : now()->subHours(3)]);
         }
         foreach ([1, 2] as $i) {
             $add('invites', ['team_id' => 2, 'digest' => hash('sha256', 'TESTINVITE000000000000000000000000000000'.$i), 'expires' => $at($i === 1 ? 3 : -1), 'max_uses' => 5]);

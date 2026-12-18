@@ -31,6 +31,6 @@ class BookingController
         Gate::authorize('admin');
         $service->attendance($id, $r->validated('present', []));
 
-        return back()->with('ok','Отметки сохранены');
+        return back()->with('ok', 'Отметки сохранены');
     }
 }

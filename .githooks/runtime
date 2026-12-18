@@ -1,0 +1,7 @@
+if ! command -v php >/dev/null && [ -n "${LOCALAPPDATA:-}" ]; then
+  if runtime=$(cd "$LOCALAPPDATA/EcoCity/8.2.12-Win32-vs16" 2>/dev/null && pwd); then
+    PATH="$runtime:$PATH"
+    export PATH
+  fi
+fi
+command -v php >/dev/null || { echo "PHP 8.2+ required" >&2; exit 1; }

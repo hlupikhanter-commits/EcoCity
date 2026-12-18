@@ -139,6 +139,6 @@ class EventTest extends TestCase
         $this->artisan('events:close-registrations')->assertSuccessful();
         $this->assertEquals('expired', rowBy('registrations', 5)->status);
         $this->artisan('events:close-registrations')->expectsOutput('Закрыто мероприятий — 0')->assertSuccessful();
-        $this->assertEquals('closed',rowBy('events',3)->status);
+        $this->assertEquals('closed', rowBy('events', 3)->status);
     }
 }

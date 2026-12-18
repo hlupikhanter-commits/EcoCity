@@ -54,7 +54,8 @@ class TeamController
     {
         $id = DB::transaction(function () use ($r, $id) {
             if ($id) {
-                rowBy('teams', $id, true);
+                $locked = rowBy('teams', $id, true);
+                abort_unless(! $locked->ended && $locked->captain_id === Auth::id(), 403);
                 Gate::authorize('captain', (int) $id);
                 changeEco('teams', $id, $r->validated());
             } else {
@@ -86,11 +87,11 @@ class TeamController
                 'apply' => Membership::apply($t, $uid),
                 'leave' => Membership::leave($t, $uid, 'Вышел сам'),
                 'exclude' => Membership::leave($t, (int) $target, $r->user()->admin() ? 'Исключён администратором' : 'Исключён капитаном'),
-                'transfer' => Membership::transfer($t,(int) $target),
-                default => Membership::decide($t,(int) $target,$op,$r->validated('comment'))
+                'transfer' => Membership::transfer($t, (int) $target),
+                default => Membership::decide($t, (int) $target, $op, $r->validated('comment'))
             };
 
-            return redirect($op === 'leave' ? '/teams' : '/teams/'.$id)->with('ok','Изменения сохранены');
+            return redirect($op === 'leave' ? '/teams' : '/teams/'.$id)->with('ok', 'Изменения сохранены');
         }, 4);
     }
 }

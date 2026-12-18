@@ -54,6 +54,6 @@ class UserController
             Cache::forget('stats');
         }, 4);
 
-        return back()->with('ok','Статус обновлён');
+        return back()->with('ok', 'Статус обновлён');
     }
 }
