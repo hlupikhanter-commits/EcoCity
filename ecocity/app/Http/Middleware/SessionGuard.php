@@ -18,6 +18,10 @@ class SessionGuard
             return redirect('/profile/password');
         }
 
+        if ($r->isMethod('get') && $u?->admin()) {
+            auditEco('view', 'pages', null, [], ['route' => $r->route()?->uri()]);
+        }
+
         return $next($r);
     }
 }

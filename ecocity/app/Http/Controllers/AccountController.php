@@ -69,6 +69,7 @@ class AccountController
     public function logout()
     {
         Gate::authorize('self', Auth::id());
+        auditEco('logout', 'users', Auth::id());
         Auth::logout();
         session()->invalidate();
         session()->regenerateToken();

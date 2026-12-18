@@ -26,7 +26,9 @@ class Review
                 $uid = addEco('users', ['name' => $a->name, 'email' => $a->email, 'phone' => $a->phone, 'temporary' => true, 'password' => Hash::make($password)]);
                 if ($a->team) {
                     $t = dbt('teams')->where('active_name', Str::squish($a->team))->lockForUpdate()->first();
-                    if ($t) {
+                    if ($t && Booking::people($t->id)->count() >= cfg('max_team_size')) {
+                        $msg .= '. '.__('eco.full', ['team' => $t->name, 'max' => cfg('max_team_size')]);
+                    } elseif ($t) {
                         addEco('requests', ['team_id' => $t->id, 'user_id' => $uid, 'status' => 'pending']);
                         tell([$t->captain_id], 'Новая заявка в команду '.$t->name);
                     } else {
