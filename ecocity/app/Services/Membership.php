@@ -93,7 +93,7 @@ class Membership
     public static function transfer($team, $uid)
     {
         abort_unless(self::current($uid)?->team_id === $team->id && $uid !== $team->captain_id, 403);
-        changeEco('teams',$team->id,['captain_id' => $uid],'transfer');
-        tell(Booking::people($team->id),'Новый капитан команды «'.$team->name.'» — '.rowBy('users',$uid)->name);
+        changeEco('teams', $team->id, ['captain_id' => $uid], 'transfer');
+        tell(Booking::people($team->id), 'Новый капитан команды «'.$team->name.'» — '.rowBy('users', $uid)->name);
     }
 }

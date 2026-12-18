@@ -7,7 +7,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 
- class Booking
+class Booking
 {
     public static function people($t)
     {
@@ -146,8 +146,8 @@ use Illuminate\Support\Facades\DB;
             $q = dbt('participants')->whereIn('id', $ids);
             $old = (clone $q)->where('present', true)->pluck('id')->all();
             $q->update(['present' => false]);
-            dbt('participants')->whereIn('id',$present)->update(['present' => true]);
-            auditEco('attendance','events',$id,$old,$present);
+            dbt('participants')->whereIn('id', $present)->update(['present' => true]);
+            auditEco('attendance', 'events', $id, $old, $present);
             Cache::forget('stats');
         });
     }

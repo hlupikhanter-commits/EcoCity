@@ -77,7 +77,7 @@ function periodEco($query, $column)
         $query->where($column, '<', utcdate(request('to'))->addDay());
     }
 
-return $query;
+    return $query;
 }
 function csvEco($name, $headers, $rows)
 {
@@ -86,7 +86,7 @@ function csvEco($name, $headers, $rows)
         fwrite($out, "\xEF\xBB\xBF");
         fputcsv($out, $headers, ';', '"', '');
         foreach ($rows as $row) {
-            fputcsv($out, array_map(fn ($v) => preg_match('/^[=+@\-\t\r]/',(string) $v) ? "'".$v : $v,$row), ';', '"', '');
+            fputcsv($out, array_map(fn ($v) => preg_match('/^[=+@\-\t\r]/', (string) $v) ? "'".$v : $v, $row), ';', '"', '');
         }fclose($out);
     }, $name.'.csv', ['Content-Type' => 'text/csv; charset=UTF-8']);
 }
