@@ -1,0 +1,2 @@
+<x-layout title="Уведомления"><div class="between"><h1>Уведомления</h1><x-post url="/notifications/read" label="Прочитать все"/></div>
+@forelse($items as $i)<article><small>{{ localdate($i->created_at) }} · {{ $i->read_at?'Прочитано':'Новое' }}</small><p class="pre">{{ $i->message }}</p>@unless($i->read_at)<x-post url="/notifications/read/{{ $i->id }}" label="Отметить прочитанным" soft/>@endunless</article>@empty<p>Новых уведомлений пока нет.</p>@endforelse{{ $items->links() }}</x-layout>

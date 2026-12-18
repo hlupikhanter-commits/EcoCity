@@ -1,0 +1,4 @@
+<x-layout title="Журнал аудита"><h1>Журнал аудита</h1><form class="filters"><x-f n="actor" l="Пользователь" :options="[0=>'Система']+nameMap('users')"/>
+@foreach(['action'=>'Действие','entity'=>'Объект'] as $key=>$label)<x-f :n="$key" :l="$label" :options="dbt('audits')->distinct()->pluck($key,$key)->all()"/>@endforeach<x-f n="from" type="date" l="С"/><x-f n="to" type="date" l="По"/><button>Применить</button></form>
+<div class="scroll"><table><tr><th>Время</th><th>Пользователь и IP</th><th>Действие</th><th>Объект</th><th>До</th><th>После</th></tr>
+@foreach($items as $i)<tr><td>{{ localdate($i->created_at) }}</td><td>{{ $i->name??'Система' }} · {{ $i->ip }}</td><td>{{ $i->action }}</td><td>{{ $i->entity }} №{{ $i->object_id }}</td><td>{{ $i->before_data }}</td><td>{{ $i->after_data }}</td></tr>@endforeach</table></div>{{ $items->links() }}</x-layout>
