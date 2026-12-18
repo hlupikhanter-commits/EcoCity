@@ -55,11 +55,14 @@ class SiteController
     public function detail($id)
     {
         $e = Stats::events()->where('e.id', $id)->first() ?? abort(404);
+        $admin = Auth::user()?->admin() ?? false;
         abort_if($e->status === 'draft' && ! Auth::user()?->admin(), 404);
 
         $regs = dbt('registrations as r')->join('teams as t', 't.id', '=', 'r.team_id')->where('event_id', $id)->orderBy('r.created_at')->orderBy('r.id')->get(['r.*', 't.name']);
-        $people = dbt('participants as p')->join('users as u', 'p.user_id', '=', 'u.id')->whereIn('registration_id', $regs->pluck('id'))->get(['p.*', 'u.name'])->groupBy('registration_id');
-        $history = dbt('transitions as h')->leftJoin('users as u', 'actor_id', '=', 'u.id')->where('event_id', $id)->orderByDesc('h.id')->get(['h.*', 'u.name']);
+        $people = dbt('participants as p')->whereIn('registration_id', $regs->pluck('id'))
+            ->when($admin, fn ($q) => $q->join('users as u', 'p.user_id', '=', 'u.id'))
+            ->get($admin ? ['p.*', 'u.name'] : ['p.registration_id', 'p.user_id'])->groupBy('registration_id');
+        $history = $admin ? dbt('transitions as h')->leftJoin('users as u', 'actor_id', '=', 'u.id')->where('event_id', $id)->orderByDesc('h.id')->get(['h.*', 'u.name']) : collect();
 
         return view('detail', compact('e', 'regs', 'people', 'history'));
     }
@@ -76,6 +79,6 @@ class SiteController
 
     public function robots()
     {
-        return response("User-agent: *\n".collect(['teams', 'notifications', 'users', 'audit', 'reports', 'profile', 'applications', 'invite', 'events/new'])->map(fn ($s) => "Disallow: /$s")->implode("\n")."\nSitemap: ".url('/sitemap.xml'))->header('Content-Type', 'text/plain');
+        return response("User-agent: *\n".collect(['teams', 'notifications', 'users', 'audit', 'reports', 'profile', 'applications', 'invite', 'events/new', 'events/*/edit', 'volunteer/thanks', 'logout'])->map(fn ($s) => "Disallow: /$s")->implode("\n")."\nSitemap: ".url('/sitemap.xml'))->header('Content-Type', 'text/plain');
     }
 }

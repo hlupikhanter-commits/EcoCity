@@ -47,13 +47,13 @@ class TeamController
     {
         abort_if(! $id && Auth::user()->team(), 403);
 
-        return view('team-form', ['t' => $id ? rowBy('teams', $id) : null]);
+        return view('team-form', ['t' => $id !== null ? rowBy('teams', $id) : null]);
     }
 
     public function save(TeamInput $r, $id = null)
     {
         $id = DB::transaction(function () use ($r, $id) {
-            if ($id) {
+            if ($id !== null) {
                 $locked = rowBy('teams', $id, true);
                 abort_unless(! $locked->ended && $locked->captain_id === Auth::id(), 403);
                 Gate::authorize('captain', (int) $id);

@@ -25,8 +25,36 @@ class Report
         return periodEco($this->participants(), 'e.starts')->join('users as u', 'p.user_id', '=', 'u.id')->where('e.status', 'done')->where('p.present', true)->groupBy('u.id', 'u.name')->selectRaw('u.name, count(distinct e.id) visits')->orderByDesc('visits')->orderBy('u.id')->limit(10)->get();
     }
 
+    public function totals($event): array
+    {
+        $result = $this->participants()->where('e.id', $event->id)
+            ->selectRaw('count(distinct r.team_id) teams, count(*) people, coalesce(sum(p.present), 0) attended')
+            ->first();
+
+        return [
+            'Команд' => $result->teams,
+            'Участников' => $result->people,
+            'Лимит' => $event->capacity,
+            'Заполняемость' => round(100 * $result->people / $event->capacity, 1).'%',
+            'Присутствовали' => $event->status === 'done' ? $result->attended : '—',
+            'Посещаемость' => $event->status === 'done' && $result->people ? round(100 * $result->attended / $result->people, 1).'%' : '—',
+        ];
+    }
+
+    public function exportRows($event): \Generator
+    {
+        foreach ($this->detail($event->id)->lazy(250) as $row) {
+            yield array_values((array) $row);
+        }
+        yield ['', '', '', ''];
+        yield ['Мероприятие', $event->name, 'Начало', localdate($event->starts)];
+        foreach ($this->totals($event) as $label => $value) {
+            yield [$label, $value, '', ''];
+        }
+    }
+
     public function detail($id)
     {
-        return $this->participants()->join('teams as t', 'r.team_id', '=', 't.id')->join('users as u', 'p.user_id', '=', 'u.id')->where('e.id', $id)->orderBy('t.name')->orderBy('u.name')->selectRaw("t.name team,u.name,u.email,if(e.status='done',if(p.present,'Присутствовал','Отсутствовал'),'—') attendance");
+        return $this->participants()->join('teams as t', 'r.team_id', '=', 't.id')->join('users as u', 'p.user_id', '=', 'u.id')->where('e.id', $id)->orderBy('t.name')->orderBy('u.name')->orderBy('p.id')->selectRaw("t.name team,u.name,u.email,if(e.status='done',if(p.present,'Присутствовал','Отсутствовал'),'—') attendance");
     }
 }

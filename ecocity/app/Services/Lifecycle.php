@@ -14,7 +14,7 @@ class Lifecycle
     public function save($id, $data, $version, $file, $remove)
     {
         return DB::transaction(function () use ($id, $data, $version, $file, $remove) {
-            $old = $id ? rowBy('events', $id, true) : null;
+            $old = $id !== null ? rowBy('events', $id, true) : null;
             if ($old) {
                 ensureEco($old->version === $version, __('eco.version'));
                 ensureEco($data['capacity'] >= Booking::used($id), 'Лимит меньше числа занятых мест.', 'capacity');
@@ -37,7 +37,7 @@ class Lifecycle
                 $data['image'] = $file ? Pictures::create($file) : null;
                 DB::afterCommit(fn () => Pictures::remove($old?->image));
             }
-            if (! $id) {
+            if ($id === null) {
                 return addEco('events', $data);
             }
             changeEco('events', $id, $data);
@@ -107,6 +107,7 @@ class Lifecycle
                 }
             }
             Cache::forget('stats');
+            DB::afterCommit(fn () => Cache::forget('stats'));
 
             return 1;
         }, 4);

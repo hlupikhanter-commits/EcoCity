@@ -11,7 +11,7 @@ class EventController
 {
     public function form($id = null)
     {
-        return view('event-form', ['e' => $id ? rowBy('events', $id) : null]);
+        return view('event-form', ['e' => $id !== null ? rowBy('events', $id) : null]);
     }
 
     public function save(EventInput $r, Lifecycle $service, $id = null)

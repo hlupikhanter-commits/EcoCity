@@ -3,5 +3,6 @@
 @foreach($summary as $s)<tr><td>{{ $s->name }}</td>@foreach(App\Enums\Phase::cases() as $p)<td>{{ $s->{'count_'.$p->value}??0 }}</td>@endforeach<td>{{ $s->teams??0 }}</td><td>{{ $s->volunteers??0 }}</td><td>{{ $s->occupancy??0 }}%</td><td>{{ isset($s->attendance)?$s->attendance.'%':'—' }}</td></tr>@endforeach</table></div>
 <h2>Топ-10 волонтёров</h2><ol>@forelse($leaders as $u)<li>{{ $u->name }} · {{ $u->visits }}</li>@empty<li>Нет посещений за этот период.</li>@endforelse</ol>
 @if($event)<div class="between"><h2>{{ $event->name }}</h2><a href="/reports/events/{{ $event->id }}.csv">Скачать CSV ↓</a></div>
-<p>Команд · {{ $rows->unique('team')->count() }} — участников · {{ $rows->count() }} из {{ $event->capacity }} — присутствовали · {{ $rows->where('attendance','Присутствовал')->count() }}</p>
+<p>{{ localdate($event->starts) }} · {{ $event->address }}</p>
+<div class="grid">@foreach($totals as $label=>$value)<div class="panel">{{ $label }} · <strong>{{ $value }}</strong></div>@endforeach</div>
 <div class="scroll"><table><tr><th>Команда</th><th>Участник</th><th>Почта</th><th>Присутствие</th></tr>@foreach($rows as $r)<tr>@foreach($r as $v)<td>{{ $v }}</td>@endforeach</tr>@endforeach</table></div>@endif</x-layout>

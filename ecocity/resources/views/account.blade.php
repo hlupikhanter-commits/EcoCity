@@ -22,6 +22,13 @@ $title=['login'=>'Вход','register'=>'Регистрация','profile'=>'П�
 <p>{{ $u->team()?->name??'Без команды' }} {{ $u->team()?->captain_id===$u->id?'· Капитан':'' }}</p>
 @if($pref)<p>{{ $pref->area }} · {{ collect(json_decode($pref->times))->map(fn($time)=>['morning'=>'Будни утром','evening'=>'Будни вечером','weekend'=>'Выходные'][$time]??$time)->implode(', ') }} · {{ $pref->team??'Индивидуально' }}</p>@endif
 <h2>Мои мероприятия</h2>
-@forelse($my as $e)<p><a href="/events/{{ $e->id }}">{{ $e->name }}</a><br>{{ localdate($e->starts) }} · {{ $e->status==='done'?($e->present?'Присутствовал':'Отсутствовал'):'Предстоит' }}</p>@empty<p>Пока нет регистраций.</p>@endforelse</section>
+<h3>Предстоящие</h3>
+@forelse($my->where('status','!=','done') as $e)
+<p><a href="/events/{{ $e->id }}">{{ $e->name }}</a><br>{{ localdate($e->starts) }} · {{ $e->address }}</p>
+@empty<p>Пока нет предстоящих мероприятий.</p>@endforelse
+<h3>История участия</h3>
+@forelse($my->where('status','done')->reverse() as $e)
+<p><a href="/events/{{ $e->id }}">{{ $e->name }}</a><br>{{ localdate($e->starts) }} · {{ $e->present?'Присутствовал':'Отсутствовал' }}</p>
+@empty<p>История пока пуста.</p>@endforelse</section>
 @else<img class="cover" src="/media/images/volunteer.jpg" alt="">@endif
 </div></x-layout>
