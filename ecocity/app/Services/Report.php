@@ -27,6 +27,6 @@ class Report
 
     public function detail($id)
     {
-        return $this->participants()->join('teams as t', 'r.team_id', '=', 't.id')->join('users as u', 'p.user_id', '=', 'u.id')->where('e.id',$id)->orderBy('t.name')->orderBy('u.name')->selectRaw("t.name team,u.name,u.email,if(e.status='done',if(p.present,'Присутствовал','Отсутствовал'),'—') attendance");
+        return $this->participants()->join('teams as t', 'r.team_id', '=', 't.id')->join('users as u', 'p.user_id', '=', 'u.id')->where('e.id', $id)->orderBy('t.name')->orderBy('u.name')->selectRaw("t.name team,u.name,u.email,if(e.status='done',if(p.present,'Присутствовал','Отсутствовал'),'—') attendance");
     }
 }
