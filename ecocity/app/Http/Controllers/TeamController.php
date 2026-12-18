@@ -54,7 +54,8 @@ class TeamController
     {
         $id = DB::transaction(function () use ($r, $id) {
             if ($id) {
-                rowBy('teams', $id, true);
+                $locked = rowBy('teams', $id, true);
+                abort_unless(! $locked->ended && $locked->captain_id === Auth::id(), 403);
                 Gate::authorize('captain', (int) $id);
                 changeEco('teams', $id, $r->validated());
             } else {
