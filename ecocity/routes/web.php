@@ -5,6 +5,7 @@ use App\Http\Controllers\BookingController;
 use App\Http\Controllers\EventController;
 use App\Http\Controllers\InboxController;
 use App\Http\Controllers\InviteController;
+use App\Http\Controllers\ReportController;
 use App\Http\Controllers\SiteController;
 use App\Http\Controllers\TeamController;
 use App\Http\Controllers\UserController;
@@ -74,6 +75,10 @@ Route::middleware('auth')->controller(BookingController::class)->group(function 
 });
 Route::middleware('auth')->controller(InboxController::class)->group(function () {
     Route::get('/notifications', 'index');
-    Route::post('/notifications/read/{id?}','read');
-    Route::get('/audit','audit')->middleware('can:admin');
+    Route::post('/notifications/read/{id?}', 'read');
+    Route::get('/audit', 'audit')->middleware('can:admin');
+});
+Route::middleware(['auth', 'can:admin'])->controller(ReportController::class)->group(function () {
+    Route::get('/reports','index');
+    Route::get('/reports/events/{id}.csv','export');
 });
