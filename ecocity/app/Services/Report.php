@@ -14,7 +14,7 @@ class Report
     public function summary()
     {
         $totals = periodEco($this->participants(), 'e.starts')->groupBy('e.direction_id')->selectRaw("e.direction_id,count(distinct r.team_id) teams,count(distinct p.user_id) volunteers,round(100*avg(if(e.status='done',p.present,null)),1) attendance");
-        $events = periodEco(Stats::events(), 'e.starts')->selectRaw('e.direction_id');
+        $events = periodEco(Stats::events(), 'e.starts');
         $phases = collect(Phase::cases())->map(fn ($p) => "sum(ev.status='{$p->value}') as count_{$p->value}")->implode(',');
 
         return dbt('directions as d')->leftJoinSub($events, 'ev', 'ev.direction_id', '=', 'd.id')->leftJoinSub($totals, 'tot', 'tot.direction_id', '=', 'd.id')->groupBy('d.id', 'd.name', 'tot.teams', 'tot.volunteers', 'tot.attendance')->selectRaw("d.name,$phases,tot.teams,tot.volunteers,tot.attendance,round(100*avg(ev.occupied/ev.capacity),1) occupancy")->get();
