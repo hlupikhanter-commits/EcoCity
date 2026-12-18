@@ -20,7 +20,7 @@ $title=['login'=>'Вход','register'=>'Регистрация','profile'=>'П�
 </section>
 @if(isset($my))<section><h2>{{ $u->name }}</h2><p>В EcoCity с {{ localdate($u->created_at) }}</p>
 <p>{{ $u->team()?->name??'Без команды' }} {{ $u->team()?->captain_id===$u->id?'· Капитан':'' }}</p>
-@if($pref)<p>{{ $pref->area }} · {{ implode(', ',json_decode($pref->times)) }} · {{ $pref->team??'Индивидуально' }}</p>@endif
+@if($pref)<p>{{ $pref->area }} · {{ collect(json_decode($pref->times))->map(fn($time)=>['morning'=>'Будни утром','evening'=>'Будни вечером','weekend'=>'Выходные'][$time]??$time)->implode(', ') }} · {{ $pref->team??'Индивидуально' }}</p>@endif
 <h2>Мои мероприятия</h2>
 @forelse($my as $e)<p><a href="/events/{{ $e->id }}">{{ $e->name }}</a><br>{{ localdate($e->starts) }} · {{ $e->status==='done'?($e->present?'Присутствовал':'Отсутствовал'):'Предстоит' }}</p>@empty<p>Пока нет регистраций.</p>@endforelse</section>
 @else<img class="cover" src="/media/images/volunteer.jpg" alt="">@endif

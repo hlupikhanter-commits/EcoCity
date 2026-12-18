@@ -16,3 +16,15 @@ label{display:block;margin-bottom:14px;font-weight:750;font-size:15px}input,text
 .eyebrow{font-size:13px;font-weight:900;letter-spacing:.13em;text-transform:uppercase}.hero h1{font-size:clamp(38px,5vw,72px);line-height:1.02;letter-spacing:-.055em;margin:17px 0}.hero p{font-size:19px;font-weight:700;line-height:1.35}.hero .btn{padding:16px 30px;font-size:18px;background:#104932}.hero .btn:hover{background:#092f20}
 .heading{margin:50px 0 14px}.heading h2,.panel.between h2{margin:0}.card{padding:0;overflow:hidden;display:flex;flex-direction:column}.art{position:relative}.art img{width:100%;aspect-ratio:16/9;object-fit:cover;display:block}.art .tag{position:absolute;top:14px;left:14px;background:white}.copy{padding:22px;display:flex;flex-direction:column;flex:1}.copy h3{margin:8px 0 16px}.copy h3 a{color:#193c2e}.copy p{font-size:15px}.copy .between{margin-top:auto;padding-top:18px;border-top:1px solid #e2ebdc}.meta{display:flex;align-items:center;gap:8px;font-size:15px;margin:3px 0}.meta img{width:20px}.mission{margin:70px 0;align-items:center}.numbers{background:#16452c;color:white;border-radius:24px;padding:4%;margin:38px 0}.numbers h2{margin-top:0}.stats{grid-template-columns:repeat(4,1fr)}.stats strong{display:block;font-size:44px;color:#ceef97;margin:0}
 @media(max-width:700px){.hero{background-size:auto 100%;min-height:460px;padding:28px 12px 148px;border-radius:20px}.hero h1{font-size:clamp(30px,8vw,43px)}.hero p{font-size:16px}.hero br:not(h1 br){display:none}.stats{grid-template-columns:1fr 1fr;gap:10px}.stats strong{font-size:32px}.eyebrow{font-size:11px}.heading{margin-top:32px}.numbers{padding:22px}}
+
+[hidden],input[type=hidden]{display:none!important}
+.menu summary{list-style:none}.menu summary::-webkit-details-marker{display:none}
+fieldset{margin:8px 0 20px;padding:16px;border:1px solid #b9cbbd;border-radius:14px;background:#f7faf5}
+legend{padding:0 7px;font-weight:800;font-size:15px}fieldset label:last-of-type{margin-bottom:0}
+.panel>h2:first-child{margin-top:0}
+main>a:first-child{display:inline-block;margin-bottom:18px}
+h1+span.tag{margin-top:6px}.split section>a:first-child{display:inline-block;margin-bottom:16px}
+input[type=checkbox],input[type=radio]{cursor:pointer}
+.details-title{margin:28px 0 12px}
+@media(min-width:1001px){header:has(nav form) nav{flex:1;justify-content:flex-end;gap:12px 21px}}
+@media(max-width:355px){.hero .btn{padding:14px 19px;font-size:16px}.hero .eyebrow{font-size:10px}}

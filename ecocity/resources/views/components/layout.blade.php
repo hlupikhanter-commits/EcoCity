@@ -20,7 +20,7 @@ $description??=$title.' — сообщество волонтёров Астан
 <header><div class="wrap bar"><a href="/" class="brand"><img src="/media/logo/ecocity-emblem.svg" alt="">EcoCity</a>
 <details class="menu"><summary>☰ Меню</summary></details>
 <nav>@foreach($nav as $url=>$text)
-<a href="{{ $url }}" @if(request()->is(trim($url,'/')?:'/') || ($url!=='/' && request()->is(trim($url,'/').'/*'))) aria-current="page" @endif class="{{ $url==='/register'?'btn':'' }}">{{ $text }}</a>
+<a href="{{ $url }}" @if(request()->is(trim($url,'/')?:'/') || ($url!=='/' && request()->is(trim($url,'/').'/*') && !($url==='/teams'&&$me?->team()&&request()->is('teams/'.$me->team()->id,'teams/'.$me->team()->id.'/*')))) aria-current="page" @endif class="{{ $url==='/register'?'btn':'' }}">{{ $text }}</a>
 @endforeach
 @auth<form method="post" action="/logout">@csrf<button class="soft">Выход</button></form>@endauth
 </nav></div></header>
