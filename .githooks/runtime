@@ -1,0 +1,5 @@
+if ! command -v php >/dev/null && [ -n "$LOCALAPPDATA" ] && command -v cygpath >/dev/null; then
+  PATH="$(cygpath -u "$LOCALAPPDATA")/EcoCity/8.2.12-Win32-vs16:$PATH"
+  export PATH
+fi
+command -v php >/dev/null || { echo "PHP 8.2+ required" >&2; exit 1; }
