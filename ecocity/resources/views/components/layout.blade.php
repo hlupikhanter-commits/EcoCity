@@ -9,12 +9,19 @@ if($me->team())$nav['/teams/'.$me->team()->id]='Моя команда';
 if($me->admin())$nav+=['/users'=>'Пользователи','/applications'=>'Заявки волонтёров · '.dbt('applications')->where('status','pending')->count(),'/reports'=>'Отчёты','/audit'=>'Журнал'];
 $nav['/notifications']='Уведомления · '.dbt('notices')->where('user_id',$me->id)->whereNull('read_at')->count();
 $nav['/profile']='Профиль';}
+$canonical=request('page')==1?request()->fullUrlWithoutQuery('page'):request()->fullUrl();
+if(request()->integer('page')>1)$title.=' · Страница '.request()->integer('page');
 $description??=$title.' — сообщество волонтёров Астаны EcoCity';
 @endphp
 <!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{{ $title }} · EcoCity</title><meta name="description" content="{{ $description }}">
 <meta property="og:title" content="{{ $title }}"><meta property="og:description" content="{{ $description }}"><meta property="og:image" content="{{ url($image) }}">
-<link rel="canonical" href="{{ request('page')==1?request()->fullUrlWithoutQuery('page'):request()->fullUrl() }}">
+@unless(request()->is('invite/*'))
+<meta property="og:url" content="{{ $canonical }}">
+<link rel="canonical" href="{{ $canonical }}">
+@else
+<meta name="robots" content="noindex, nofollow">
+@endunless
 <link rel="icon" href="/media/logo/ecocity-emblem.svg"><link rel="stylesheet" href="/site.css"></head><body>
 <a href="#main" class="skip">Перейти к содержимому</a>
 <header><div class="wrap bar"><a href="/" class="brand"><img src="/media/logo/ecocity-emblem.svg" alt="">EcoCity</a>

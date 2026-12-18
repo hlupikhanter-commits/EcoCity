@@ -24,7 +24,7 @@ class InboxController
         Gate::authorize('self', Auth::id());
         DB::transaction(function () use ($id) {
             $q = $this->own();
-            if ($id) {
+            if ($id !== null) {
                 abort_unless($q->where('id', $id)->exists(), 404);
             }
             $changed = $q->whereNull('read_at')->update(['read_at' => now()]);

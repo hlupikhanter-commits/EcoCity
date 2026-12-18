@@ -1,7 +1,7 @@
-@props(['n','l','type'=>'text','value'=>null,'options'=>null,'required'=>false,'hint'=>''])
+@props(['n','l','type'=>'text','value'=>null,'options'=>null,'readonly'=>false,'required'=>false,'hint'=>''])
 @php
 $id=uniqid('f');
-$v=old($n,$value??(request()->isMethod('GET')?request($n):null));
+$v=$readonly?$value:old($n,$value??(request()->isMethod('GET')?request($n):null));
 if(!is_scalar($v))$v='';
 @endphp
 <label for="{{ $id }}">{{ $l }} {{ $required?'*':'' }}
@@ -12,6 +12,6 @@ if(!is_scalar($v))$v='';
 @elseif($type==='textarea')
 <textarea id="{{ $id }}" name="{{ $n }}" rows="5" aria-describedby="{{ $id }}-help" @required($required)>{{ $v }}</textarea>
 @else
-<input id="{{ $id }}" name="{{ $n }}" aria-describedby="{{ $id }}-help" type="{{ $type }}" value="{{ $type==='password'||$type==='file'?'':$v }}" @required($required) {{ $attributes }}>
+<input id="{{ $id }}" name="{{ $n }}" aria-describedby="{{ $id }}-help" type="{{ $type }}" value="{{ $type==='password'||$type==='file'?'':$v }}" @readonly($readonly) @required($required&&!$readonly) {{ $attributes }}>
 @endif
 <small id="{{ $id }}-help">{{ $hint }} @error($n)<b class="error">{{ $message }}</b>@enderror</small></label>
