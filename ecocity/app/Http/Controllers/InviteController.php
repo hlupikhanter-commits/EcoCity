@@ -22,7 +22,7 @@ class InviteController
             $t = rowBy('teams', $id, true);
             Gate::authorize('captain', (int) $id);
             abort_unless(! $t->ended && $t->captain_id === Auth::id(), 403);
-            if ($target) {
+            if ($target !== null) {
                 abort_unless(rowBy('invites', $target, true)->team_id === $t->id, 404);
                 changeEco('invites', $target, ['revoked' => true]);
 
@@ -50,8 +50,9 @@ class InviteController
     {
         Gate::authorize('member');
         $t = DB::transaction(function () use ($token) {
+            $candidate = $this->invite($token);
+            $t = rowBy('teams', $candidate->team_id, true);
             $i = $this->invite($token, true);
-            $t = rowBy('teams', $i->team_id, true);
             Membership::join($t, Auth::id());
             changeEco('invites', $i->id, ['uses' => $i->uses + 1], 'accept');
 

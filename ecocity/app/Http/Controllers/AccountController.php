@@ -34,7 +34,10 @@ class AccountController
                 if (! Auth::attempt($r->only('email', 'password'), $r->boolean('remember'))) {
                     RateLimiter::hit($key, 60);
                     auditEco('login.failed', 'users', null, [], ['email' => $data['email']]);
-                    ensureEco(false, __('eco.login'), 'email');
+                    $message = RateLimiter::tooManyAttempts($key, cfg('login_max_attempts'))
+                        ? __('eco.limit', ['seconds' => RateLimiter::availableIn($key)])
+                        : __('eco.login');
+                    ensureEco(false, $message, 'email');
                 }
                 RateLimiter::clear($key);
                 if (Auth::user()->is_blocked) {
@@ -49,11 +52,13 @@ class AccountController
             return Auth::user()->temporary ? redirect('/profile/password') : redirect()->intended('/teams');
         }
         Gate::authorize('self', Auth::id());
-        if ($r->is('profile/password')) {
-            $data = ['password' => Hash::make($data['password']), 'temporary' => false, 'remember_token' => Str::random(60)];
-            dbt('sessions')->where('user_id', Auth::id())->where('id', '!=', session()->getId())->delete();
-        }
-        DB::transaction(fn () => changeEco('users', Auth::id(), $data));
+        DB::transaction(function () use ($r, $data) {
+            if ($r->is('profile/password')) {
+                $data = ['password' => Hash::make($data['password']), 'temporary' => false, 'remember_token' => Str::random(60)];
+                dbt('sessions')->where('user_id', Auth::id())->where('id', '!=', session()->getId())->delete();
+            }
+            changeEco('users', Auth::id(), $data);
+        });
 
         return redirect('/profile')->with('ok', 'Изменения сохранены');
     }
