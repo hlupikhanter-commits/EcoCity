@@ -9,17 +9,17 @@ class ReportController
 {
     public function index(Input $r, Report $reports)
     {
-        $event = $r->event ? rowBy('events', $r->event) : null;
+        $event = $r->filled('event') ? rowBy('events', $r->event) : null;
         $rows = $event ? $reports->detail($event->id)->get() : collect();
 
-        return view('reports', ['summary' => $reports->summary(), 'leaders' => $reports->leaders(), 'event' => $event, 'rows' => $rows]);
+        return view('reports', ['summary' => $reports->summary(), 'leaders' => $reports->leaders(), 'event' => $event, 'totals' => $event ? $reports->totals($event) : [], 'rows' => $rows]);
     }
 
     public function export(Report $reports, $id)
     {
-        rowBy('events', $id);
+        $event = rowBy('events', $id);
         auditEco('export', 'events', $id);
 
-        return csvEco('event-'.$id, ['Команда', 'Участник', 'Почта', 'Присутствие'], $reports->detail($id)->lazy(250)->map(fn ($x) => array_values((array) $x)));
+        return csvEco('event-'.$id, ['Команда', 'Участник', 'Почта', 'Присутствие'], $reports->exportRows($event));
     }
 }
