@@ -3,9 +3,9 @@ $base='/teams/'.$t->id;
 $lead=$user->leads($t->id);
 $my=$pending->firstWhere('user_id',$user->id);
 @endphp
-<x-layout :title="$t->name"><a href="/teams">← Команды</a><h1>{{ $t->name }}</h1><p class="pre">{{ $t->description }}</p><strong>Капитан · {{ $cap->name }}</strong>
+<x-layout :title="$t->name"><a href="/teams">← Команды</a><h1>{{ $t->name }}</h1><p class="pre">{{ $t->description }}</p>@unless($t->ended)<strong>Капитан · {{ $cap->name }}</strong>@endunless
 @if($t->ended)<p>Расформирована {{ localdate($t->ended) }}</p>
-@elseif(!$user->admin()&&!$user->team())<div class="row">@if($my)<x-post url="{{ $base }}/withdrawn/{{ $my->id }}" label="Отозвать заявку"/>@else<x-post url="{{ $base }}/apply" label="Подать заявку"/>@endif</div>@endif
+@elseif(!$user->admin()&&!$user->team())<div class="row">@if($my)Заявка на рассмотрении <x-post url="{{ $base }}/withdrawn/{{ $my->id }}" label="Отозвать заявку"/>@else<x-post url="{{ $base }}/apply" label="Подать заявку"/>@endif</div>@endif
 <div class="split"><section><h2>Участники</h2>
 @foreach($history->whereNull('ended') as $m)<article>{{ $m->name }} · с {{ localdate($m->joined) }}
 @if(($lead||$user->admin())&&$m->user_id!==$cap->id)<details><summary>Управление</summary>

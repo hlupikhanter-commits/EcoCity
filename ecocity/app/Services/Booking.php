@@ -149,6 +149,7 @@ class Booking
             dbt('participants')->whereIn('id', $present)->update(['present' => true]);
             auditEco('attendance', 'events', $id, $old, $present);
             Cache::forget('stats');
+            DB::afterCommit(fn () => Cache::forget('stats'));
         });
     }
 }

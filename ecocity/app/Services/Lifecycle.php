@@ -107,6 +107,7 @@ class Lifecycle
                 }
             }
             Cache::forget('stats');
+            DB::afterCommit(fn () => Cache::forget('stats'));
 
             return 1;
         }, 4);
