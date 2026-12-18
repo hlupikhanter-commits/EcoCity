@@ -45,6 +45,7 @@ return [
         ],
 
         'mysql' => [
+            'timezone' => '+00:00',
             'isolation_level' => 'READ COMMITTED',
             'driver' => 'mysql',
             'url' => env('DB_URL'),
